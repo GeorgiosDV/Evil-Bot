@@ -59,7 +59,7 @@ python3 main.py
 | `DEFAULT_RANDOM_ENABLED` | Default random responses boolean         | "True"                        |
 | `DEFAULT_RANDOM_CHANCE`  | Default random responses percentage      | 10                            |
 | `DEFAULT_PERSONA`        | Default system prompt                    | See config.py                 |
-| `DATABASE_NAME`          | SQLite database file                     | "bot_settings.db"             |
+| `DATABASE_NAME`          | SQLite database file                     | "settings.db"                 |
 | `LOG_FILE_NAME`          | Log file                                 | "bot.log"                     |
 | `LOG_MAX_SIZE`           | Maximum size of log files in bytes       |50 MB|
 | `LOG_BACKUP_COUNT`       | Number of backup log files to keep       | 4                             |
