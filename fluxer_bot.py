@@ -383,6 +383,7 @@ class Fluxer(fluxer.Client):
         logger.info(f"Preparing response to message: {content[:50]}...")
         try:
             await message.channel.trigger_typing()
+            users = [message.author] + message.mentions
             context = [{'role': 'system', 'content': system_prompt}]
 
             logger.debug(f"Getting message history (max {config.MAX_CONTEXT_MESSAGES} messages)")
@@ -398,6 +399,7 @@ class Fluxer(fluxer.Client):
                 if hist_msg.author.bot and hist_msg.author != self.user:
                     continue
                 history_ids.add(hist_msg.id)
+                users.append(hist_msg.author)
                 context.append({
                     'role': 'user' if hist_msg.author != self.user else 'assistant',
                     'content': clean_content(hist_msg)
@@ -407,6 +409,7 @@ class Fluxer(fluxer.Client):
             replied_msg = message.referenced_message
             if replied_msg and replied_msg.id not in history_ids:
                 logger.debug("Adding replied message to context (outside history window)")
+                users.append(replied_msg.author)
                 context.append({
                     'role': 'user' if replied_msg.author != self.user else 'assistant',
                     'content': clean_content(replied_msg)
@@ -417,7 +420,7 @@ class Fluxer(fluxer.Client):
             try:
                 logger.debug(f"Getting response from Ollama using model {config.MODEL_NAME}")
                 response = await utils.get_ollama_response(context, config.MODEL_NAME)
-                response_content = response.message.content
+                response_content = utils.add_mentions(response.message.content, users)
                 logger.info("Successfully got response from Ollama")
                 logger.debug(f"Response content: {response_content[:100]}...")
                 await utils.split_and_send_message(message, response_content)

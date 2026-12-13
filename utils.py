@@ -71,6 +71,14 @@ def should_respond(content, mentioned, replied_to_bot, settings):
 
     return False
 
+def add_mentions(content, users):
+    names = {}
+    for user in users:
+        names[user.display_name] = user.id
+    for name in sorted(names, key=len, reverse=True):
+        content = content.replace(f"@{name}", f"<@{names[name]}>")
+    return content
+
 async def split_and_send_message(message, content):
     logger.debug(f"Splitting message of length {len(content)}")
     if len(content) <= config.MAX_MESSAGE_LENGTH:

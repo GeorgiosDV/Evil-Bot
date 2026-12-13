@@ -404,6 +404,7 @@ class Discord(commands.Bot):
         async with message.channel.typing():
             try:
                 content = message.clean_content.strip()
+                users = [message.author] + message.mentions
 
                 context = [{'role': 'system', 'content': system_prompt}]
 
@@ -418,6 +419,7 @@ class Discord(commands.Bot):
                     if hist_msg.author.bot and hist_msg.author != self.user:
                         continue
                     history_ids.add(hist_msg.id)
+                    users.append(hist_msg.author)
                     history.append({
                         'role': 'user' if hist_msg.author != self.user else 'assistant',
                         'content': hist_msg.clean_content
@@ -430,6 +432,7 @@ class Discord(commands.Bot):
                     replied_msg = message.reference.resolved
                     if replied_msg.id not in history_ids:
                         logger.debug("Adding replied message to context (outside history window)")
+                        users.append(replied_msg.author)
                         context.append({
                             'role': 'user' if replied_msg.author != self.user else 'assistant',
                             'content': replied_msg.clean_content
@@ -441,7 +444,7 @@ class Discord(commands.Bot):
                 try:
                     logger.debug(f"Getting response from Ollama using model {config.MODEL_NAME}")
                     response = await utils.get_ollama_response(context, config.MODEL_NAME)
-                    response_content = response.message.content
+                    response_content = utils.add_mentions(response.message.content, users)
                     logger.info("Successfully got response from Ollama")
                     logger.debug(f"Response content: {response_content[:100]}...")
                     await utils.split_and_send_message(message, response_content)
