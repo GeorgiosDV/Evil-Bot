@@ -104,8 +104,7 @@ class Discord(commands.Bot):
                 logger.info("Prompt updated successfully")
                 await ctx.send(embed=utils.create_embed(
                     "Personality Updated",
-                    "I have updated my personality!",
-                    [{'name': 'New Prompt', 'value': f"```{prompt}```"}]
+                    f"I have updated my personality!\n```{prompt[:4000]}```"
                 ))
             else:
                 logger.error("Failed to update prompt")
@@ -132,8 +131,7 @@ class Discord(commands.Bot):
 
                 await ctx.send(embed=utils.create_embed(
                     "Current Prompt",
-                    "Here's how I'm currently configured to behave",
-                    [{'name': 'Prompt', 'value': f"```{prompt}```"}]
+                    f"Here's how I'm currently configured to behave\n```{prompt[:4000]}```"
                 ))
             except Exception as e:
                 logger.error(f"Error getting prompt: {e}", exc_info=True)
