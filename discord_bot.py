@@ -37,9 +37,9 @@ class CustomHelpCommand(commands.DefaultHelpCommand):
         )
         await self.get_destination().send(embed=em)
 
-class EvilBot(commands.Bot):
+class Discord(commands.Bot):
     def __init__(self):
-        logger.info("Initializing EvilBot")
+        logger.info("Initializing Discord")
         intents = discord.Intents.default()
         intents.message_content = True
         super().__init__(
@@ -48,14 +48,14 @@ class EvilBot(commands.Bot):
             help_command=CustomHelpCommand()
         )
         self.setup_commands()
-        logger.info("EvilBot initialization complete")
+        logger.info("Discord initialization complete")
 
     async def setup_hook(self):
         logger.info("Running setup_hook: initializing database")
         database.init_db()
 
     async def on_ready(self):
-        logger.info(f"{config.BOT_NAME} has risen! Logged in as {self.user}")
+        logger.info(f"{config.BOT_NAME} has risen on Discord! Logged in as {self.user}")
 
     async def on_command_error(self, ctx, error):
         if isinstance(error, commands.CommandNotFound):
@@ -372,7 +372,7 @@ class EvilBot(commands.Bot):
         logger.info("Command setup complete")
 
     async def on_message(self, message):
-        logger.debug(f"Message received - Channel: {message.channel.id}, Author: {message.author.id}")
+        logger.debug(f"Discord message received - Channel: {message.channel.id}, Author: {message.author.id}")
 
         # Skip bot messages first
         if message.author.bot:
@@ -395,7 +395,9 @@ class EvilBot(commands.Bot):
             if not settings:
                 logger.warning(f"No settings found for server {message.guild.id}")
                 return
-            if not utils.should_respond(message, self.user, settings):
+            mentioned = self.user in message.mentions
+            replied_to_bot = message.reference and message.reference.resolved and message.reference.resolved.author == self.user
+            if not utils.should_respond(message.content, mentioned, replied_to_bot, settings):
                 logger.debug("Decided not to respond to message")
                 return
             system_prompt = settings['system_prompt']

@@ -4,7 +4,9 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Bot Configuration Variables
-BOT_TOKEN = os.environ['BOT_TOKEN']
+DISCORD_TOKEN = os.getenv('DISCORD_TOKEN')
+FLUXER_TOKEN = os.getenv('FLUXER_TOKEN')
+FLUXER_API_URL = os.getenv('FLUXER_API_URL')
 BOT_NAME = "Evil Bot"
 COMMAND_PREFIX = "!"
 MODEL_NAME = "dolphin-mistral:latest"

@@ -50,14 +50,13 @@ def create_help_embed(command_name, description, examples=None, fields=None):
             em.add_field(**field)
     return em
 
-def should_respond(message, bot_user, settings):
-    content_lower = message.content.lower()
+def should_respond(content, mentioned, replied_to_bot, settings):
+    content_lower = content.lower()
 
     triggered = any([
-        bot_user in message.mentions,
+        mentioned,
         any(word in content_lower for word in settings['trigger_words']),
-        message.reference and message.reference.resolved and
-        message.reference.resolved.author == bot_user
+        replied_to_bot
     ])
 
     if triggered:
